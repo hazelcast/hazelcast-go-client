@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008-2023, Hazelcast, Inc. All Rights Reserved.
+ * Copyright (c) 2008-2026, Hazelcast, Inc. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License")
  * you may not use this file except in compliance with the License.
@@ -41,6 +41,8 @@ func TestCPMap(t *testing.T) {
 		{name: "cpMapGet_NilKey", f: cpMapGet_NilKeyTest},
 		{name: "cpMapPut", f: cpMapPutTest},
 		{name: "cpMapPut_NilKeyValue", f: cpMapPut_NilKeyValueTest},
+		{name: "cpMapPutIfAbsent", f: cpMapPutIfAbsentTest},
+		{name: "cpMapPutIfAbsent_NilKeyValue", f: cpMapPutIfAbsent_NilKeyValueTest},
 		{name: "cpMapRemove", f: cpMapRemoveTest},
 		{name: "cpMapRemove_NilKey", f: cpMapRemove_NilKeyTest},
 	}
@@ -91,6 +93,36 @@ func cpMapPut_NilKeyValueTest(t *testing.T) {
 		require.Error(t, err)
 		// nil value should return an error
 		_, err = tcx.M.Put(ctx, "foo", nil)
+		require.Error(t, err)
+	})
+}
+
+func cpMapPutIfAbsentTest(t *testing.T) {
+	tcx := it.CPMapTestContext{T: t}
+	tcx.Tester(func(tcx *it.CPMapTestContext) {
+		ctx := context.Background()
+		// key is absent, so the value should be put and nil returned
+		old := check.MustValue(tcx.M.PutIfAbsent(ctx, "key", "value"))
+		require.Nil(t, old)
+		v := check.MustValue(tcx.M.Get(ctx, "key"))
+		require.Equal(t, "value", v)
+		// key already exists, so the value should not be overwritten and the old value returned
+		old = check.MustValue(tcx.M.PutIfAbsent(ctx, "key", "another"))
+		require.Equal(t, "value", old)
+		v = check.MustValue(tcx.M.Get(ctx, "key"))
+		require.Equal(t, "value", v)
+	})
+}
+
+func cpMapPutIfAbsent_NilKeyValueTest(t *testing.T) {
+	tcx := it.CPMapTestContext{T: t}
+	tcx.Tester(func(tcx *it.CPMapTestContext) {
+		ctx := context.Background()
+		// nil key should return an error
+		_, err := tcx.M.PutIfAbsent(ctx, nil, "value")
+		require.Error(t, err)
+		// nil value should return an error
+		_, err = tcx.M.PutIfAbsent(ctx, "foo", nil)
 		require.Error(t, err)
 	})
 }

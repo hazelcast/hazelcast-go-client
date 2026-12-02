@@ -79,6 +79,24 @@ func (m *Map) Put(ctx context.Context, key, value any) (any, error) {
 	return m.ss.ToObject(data)
 }
 
+// PutIfAbsent sets the given value to the given key and returns the old value if the key didn't already exist.
+// Both key and value must be non-nil.
+func (m *Map) PutIfAbsent(ctx context.Context, key, value any) (any, error) {
+	kd, err := m.validateAndSerialize(key)
+	if err != nil {
+		return nil, err
+	}
+	vd, err := m.validateAndSerialize(value)
+	if err != nil {
+		return nil, err
+	}
+	data, err := CPMapPutIfAbsentData(ctx, m, kd, vd)
+	if err != nil {
+		return nil, err
+	}
+	return m.ss.ToObject(data)
+}
+
 // Remove deletes the value for the given key and returns the value.
 // key must be non-nil.
 func (m *Map) Remove(ctx context.Context, key any) (any, error) {
@@ -156,6 +174,16 @@ func CPMapPutData(ctx context.Context, m *Map, keyData, valueData iserialization
 		return nil, err
 	}
 	vd := codec.DecodeCPMapPutResponse(resp)
+	return vd, nil
+}
+
+func CPMapPutIfAbsentData(ctx context.Context, m *Map, keyData, valueData iserialization.Data) (iserialization.Data, error) {
+	req := codec.EncodeCPMapPutIfAbsentRequest(m.groupID, m.name, keyData, valueData)
+	resp, err := m.invokeOnRandomTarget(ctx, req, nil)
+	if err != nil {
+		return nil, err
+	}
+	vd := codec.DecodeCPMapPutIfAbsentResponse(resp)
 	return vd, nil
 }
 
