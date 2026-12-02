@@ -2,7 +2,7 @@
 // +build hazelcastinternal
 
 /*
- * Copyright (c) 2008-2023, Hazelcast, Inc. All Rights Reserved.
+ * Copyright (c) 2008-2026, Hazelcast, Inc. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License")
  * you may not use this file except in compliance with the License.
@@ -212,6 +212,10 @@ func CPMapGetData(ctx context.Context, m *CPMap, key Data) (Data, error) {
 
 func CPMapPutData(ctx context.Context, m *CPMap, key, value Data) (Data, error) {
 	return icp.CPMapPutData(ctx, m, key, value)
+}
+
+func CPMapPutIfAbsentData(ctx context.Context, m *CPMap, key, value Data) (Data, error) {
+	return icp.CPMapPutIfAbsentData(ctx, m, key, value)
 }
 
 func CPMapRemoveData(ctx context.Context, m *CPMap, key Data) (Data, error) {
